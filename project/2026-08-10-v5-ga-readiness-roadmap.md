@@ -1,16 +1,21 @@
 # Roadmap — Design System v5 GA readiness
 
-## Landed development and alpha testing checkpoint — October 28
+## Alpha.7 release and consumer testing — December 14, 2026
 
 All 28 PRs across the five approved development stacks are merged into `v5@3d4145f0690b3228fe7529cd46721617c2f11687`. Exact landed trees equal their qualified source, and merged-result [CI](https://github.com/uzh-bf/design-system/actions/runs/40743857513) and [Build](https://github.com/uzh-bf/design-system/actions/runs/40743858797) pass. Earlier draft/head statements below are historical evidence.
 
-The human requested the remaining investigations followed by a test alpha. The [alpha.7 execution plan](2026-10-28-v5-alpha-release-plan.md) prepares `5.0.0-alpha.7` from this landed source, keeping stable `latest` separate. Publication and registry acceptance remain pending until their exact producing workflow and artifact readbacks qualify. No consumer merge or v5-to-main promotion is included.
+The [release workflow](https://github.com/uzh-bf/design-system/actions/runs/40768077868) published [5.0.0-alpha.7](https://github.com/uzh-bf/design-system/tree/v5.0.0-alpha.7) on October 28. The [release plan](2026-10-28-v5-alpha-release-plan.md#progress) records the package comparison, provenance and deferred license packaging issue.
 
-Fresh October 28 investigation retains the native Recharts keyboard-tooltip resize gate: after a shrink to 390px and 90 animation frames, document width and the tooltip right edge reach 561px. Stable upstream remains 3.10.1; no native fix is selected. A fresh 1,476-pair audit across all nine frozen locks finds no unapproved release-age violations and no advisory match in the eight fixture graphs. The same five root tooling matches remain: selector-parser 6.1.4 and fast-uri 3.1.8. Compatible fixes mature November 2 at 16:02:08.894 and November 3 at 00:05:26.357 Europe/Zurich respectively. No additional exception or major override is selected.
+The [Klicker pilot](https://github.com/uzh-bf/klicker-uzh/pull/6652) passed the focused Live Quiz journey on November 1 at `f0dfec3b2c`. All nine installations matched the published package. The PWA passed 17 tests, type checking and lint. Chromium verified server rendering, saved layouts, keyboard resizing and persistence across reload, block changes and manual selection across a refetch. This run supersedes the October 31 test loader failure.
 
-Next acceptance outcomes are native Recharts resize closure, mature same-major tooling remediation, manual assistive-technology/Safari/device proof and exact registry-candidate Klicker/GBL acceptance. Consumer merge holds and GA/release promotion remain separate.
+### Remaining GA work
 
-The historical Klicker pilot, RHF parity, selected GBL journey, supported Radix components and auxiliaries, Recharts 3 and representative compositions qualify at their recorded draft boundaries. GA remains blocked by dependency advisories and release-age compliance, integrated candidate consumer acceptance, manual qualification and promotion reconciliation. The older qualification layer's browser-install CI failure is resolved at its recorded October27 draft boundary. GBL and Klicker remain unmerged by user ruling.
+- Recheck the native Recharts keyboard tooltip after a resize. On October 28, Recharts 3.10.1 still produced a 561 px document after 90 frames at a 390 px viewport.
+- Refresh the nine-lock audit under the fourteen-day policy. The October 28 audit covered 1,476 registry pairs. It found five root tooling advisory matches involving postcss-selector-parser 6.1.4 and fast-uri 3.1.8. All eight fixture locks passed that audit. The November maturity dates for the proposed fixes have passed.
+- Verify the Klicker production build, required application CI, broader Manage coverage and compact German evaluation layout. Confirm the exact registry package in [GBL](https://github.com/uzh-bf/gbl-uzh/pull/224).
+- Complete manual assistive technology, Safari and device testing. Reconcile the [v5 promotion draft](https://github.com/uzh-bf/design-system/pull/179) with the stable branch before GA. Consumer merges and promotion each require their own decision.
+
+The sections below preserve earlier checkpoints and their original scope.
 
 ## Panels exception and current dependency package — October 26
 
