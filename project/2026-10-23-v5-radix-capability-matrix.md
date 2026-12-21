@@ -6,6 +6,27 @@ remain open where stated. Inventory: 2026-10-23; status reconciled 2026-10-25. L
 [GA roadmap](2026-08-10-v5-ga-readiness-roadmap.md#next-implementation-packages)
 owns ordering; this matrix owns the finite capability denominator.
 
+## December 21, 2026 — upstream check
+
+The [current shadcn Radix base](https://github.com/shadcn-ui/ui/tree/b37b8de86abf8da35698ac8a0249118959330ed6/apps/v4/registry/bases/radix)
+matches the [October reference](https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/bases/radix).
+All eight top-level Git object IDs match, including blocks and examples. We also
+compared all 63 UI source files and the registry manifest individually. No new
+Radix recipe requires a port. The compound Combobox still imports Base UI.
+Keep the classic Radix composition under ADR0008.
+
+[CLI 4.24.1](https://github.com/shadcn-ui/ui/releases/tag/shadcn%404.24.1)
+qualifies under the fourteen-day rule. Its import rewriting fix is relevant to
+custom aliases. The UI SDK option introduced in 4.24.0 is a separate backend.
+Use the CLI as a reference when comparing generated source. The published
+`@shadcn/react` runtime remains 0.3.1. The [message scroller correction](https://github.com/shadcn-ui/ui/pull/11465)
+is on upstream main. Recheck it when the next runtime ships.
+
+The v5 candidate upgrades all 27 direct scoped Radix dependencies together.
+Four workspaces align the shared internals, including the compose-refs, id
+and primitive packages used by cmdk. The version tables below describe
+the earlier inventory. The package manifest and frozen locks own current pins.
+
 ## Component implementation delta
 
 The approved component layer adds Button `xs`/`icon-xs`/`icon-sm`/`icon-lg`,
