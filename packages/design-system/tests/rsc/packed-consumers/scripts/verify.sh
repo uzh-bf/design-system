@@ -72,7 +72,7 @@ node "$fixture_dir/../prepare-packed-artifact.mjs" \
   node --input-type=module -e "const root = await import('@uzh-bf/design-system'); const rhf = await import('@uzh-bf/design-system/react-hook-form'); await import('@uzh-bf/design-system/primitives'); for (const specifier of ['@uzh-bf/design-system/css', '@uzh-bf/design-system/preflight.css']) { const resolved = await import.meta.resolve(specifier); if (!resolved.endsWith('.css')) throw new Error('CSS export did not resolve: ' + specifier); } if (root.FormLabel === rhf.FormLabel) throw new Error('root and RHF FormLabel exports are not distinct'); if (typeof rhf.RhfTextField !== 'function') throw new Error('dedicated RHF export missing');"
 )
 
-if test "${RHF_VERSION:-7.90.0}" = "7.90.0" && test "${RECHARTS_VERSION:-3.10.1}" = "3.10.1"; then
+if test "${RHF_VERSION:-7.90.0}" = "7.90.0" && test "${RECHARTS_VERSION:-3.11.3}" = "3.11.3"; then
   npm_fixture="$run_root/npm-native-context"
   mkdir -p "$npm_fixture"
   node --input-type=module - "$run_fixture/consumers/root-only/package.json" "$npm_fixture/package.json" <<'NODE'
@@ -80,12 +80,6 @@ import fs from 'node:fs'
 const manifest = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))
 manifest.name = 'packed-native-context'
 manifest.dependencies['@uzh-bf/design-system'] = '../packed-consumers/.artifacts/design-system.tgz'
-const panelsArtifact =
-  'https://registry.npmjs.org/react-resizable-panels/-/react-resizable-panels-4.14.8.tgz'
-// The date cutoff filters exact version ranges too. Retain this native runtime
-// through its exact registry artifact; the closure check still validates its date.
-manifest.dependencies['react-resizable-panels'] = panelsArtifact
-manifest.overrides = { 'react-resizable-panels@4.14.8': panelsArtifact }
 delete manifest.devDependencies
 delete manifest.packageManager
 fs.writeFileSync(process.argv[3], JSON.stringify(manifest))

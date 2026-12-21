@@ -182,9 +182,9 @@ jobs:
         include:
           - recharts: "3.8.0"
             rhf: "7.90.0"
-          - recharts: "3.10.1"
+          - recharts: "3.11.3"
             rhf: "7.90.0"
-          - recharts: "3.10.1"
+          - recharts: "3.11.3"
             rhf: "7.59.0"
     env:
       RHF_VERSION: ${{ matrix.rhf }}

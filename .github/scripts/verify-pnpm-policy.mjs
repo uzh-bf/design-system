@@ -17,30 +17,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const EXPECTED_PNPM = "12.12.1";
-const AGE_EXCLUSION_KEY = "minimumReleaseAgeExclude";
-const PANELS_EXCLUSION_ENTRY = "react-resizable-panels@4.14.8";
-const NEXT_VERSION = "16.4.1";
-const NEXT_TRAIN_PACKAGE_NAMES = [
-  "next",
-  "@next/env",
-  "@next/swc-darwin-x64",
-  "@next/swc-darwin-arm64",
-  "@next/swc-linux-x64-gnu",
-  "@next/swc-linux-x64-musl",
-  "@next/swc-win32-x64-msvc",
-  "@next/swc-linux-arm64-gnu",
-  "@next/swc-linux-arm64-musl",
-  "@next/swc-win32-arm64-msvc",
-];
-const NEXT_TRAIN_ENTRIES = NEXT_TRAIN_PACKAGE_NAMES.map(
-  (name) => `${name}@${NEXT_VERSION}`,
-);
-const PANELS_EXCLUSIONS = [PANELS_EXCLUSION_ENTRY];
-const NEXT_CONSUMER_EXCLUSIONS = [
-  PANELS_EXCLUSION_ENTRY,
-  ...NEXT_TRAIN_ENTRIES,
-];
-const PUBLICATION_METADATA_ORIGIN = "https://registry.npmjs.org";
 const POLICY = new Map([
   ["minimumReleaseAge", "20160"],
   ["minimumReleaseAgeStrict", "true"],
@@ -49,21 +25,18 @@ const POLICY = new Map([
 ]);
 const NON_POLICY_KEYS = new Set(["allowBuilds", "overrides", "packages"]);
 const CONFIGS = [
-  ["root", "pnpm-workspace.yaml", PANELS_EXCLUSIONS],
+  ["root", "pnpm-workspace.yaml"],
   [
     "next-consumer",
     "packages/design-system/tests/rsc/next-consumer/pnpm-workspace.yaml",
-    NEXT_CONSUMER_EXCLUSIONS,
   ],
   [
     "packed-dedicated",
     "packages/design-system/tests/rsc/packed-consumers/consumers/dedicated/pnpm-workspace.yaml",
-    PANELS_EXCLUSIONS,
   ],
   [
     "packed-root-only",
     "packages/design-system/tests/rsc/packed-consumers/consumers/root-only/pnpm-workspace.yaml",
-    PANELS_EXCLUSIONS,
   ],
 ];
 const PACKAGES = {
@@ -77,19 +50,9 @@ const PACKAGES = {
   "policy-parent": {
     "1.0.0": { dependencies: { "policy-leaf": "1.0.1" } },
   },
-  "react-resizable-panels": {
-    "4.14.7": {},
-    "4.14.8": { dependencies: { "policy-leaf": "1.0.1" } },
-  },
-  ...Object.fromEntries(
-    NEXT_TRAIN_PACKAGE_NAMES.map((name) => [
-      name,
-      {
-        "16.4.0": {},
-        [NEXT_VERSION]: {},
-      },
-    ]),
-  ),
+  "react-resizable-panels": { "4.14.8": {} },
+  next: { "16.4.1": {} },
+  "@next/env": { "16.4.1": {} },
 };
 
 const scriptRoot = path.resolve(
@@ -98,36 +61,8 @@ const scriptRoot = path.resolve(
 );
 const oldTime = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000).toISOString();
 const youngTime = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-const invalidTime = "not-a-publication-time";
-const futureTime = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 const AGE_ERROR_PATTERN =
   /MINIMUM_RELEASE_AGE|minimum.*release.*age|too young|recently published/i;
-
-function isYoungPublication(name, version, currentMode) {
-  return (
-    (currentMode === "young" &&
-      name === "policy-leaf" &&
-      version === "1.0.1") ||
-    (currentMode === "young-exempt" &&
-      name === "react-resizable-panels" &&
-      version === "4.14.8") ||
-    (currentMode === "young-other-panels" &&
-      name === "react-resizable-panels" &&
-      version === "4.14.7") ||
-    (currentMode === "young-transitive" &&
-      ((name === "react-resizable-panels" && version === "4.14.8") ||
-        (name === "policy-leaf" && version === "1.0.1"))) ||
-    (currentMode === "young-next-train" &&
-      NEXT_TRAIN_PACKAGE_NAMES.includes(name) &&
-      version === NEXT_VERSION) ||
-    (currentMode === "young-other-next" &&
-      NEXT_TRAIN_PACKAGE_NAMES.includes(name) &&
-      version === "16.4.0") ||
-    (currentMode === "young-next-transitive" &&
-      ((NEXT_TRAIN_PACKAGE_NAMES.includes(name) && version === NEXT_VERSION) ||
-        (name === "policy-leaf" && version === "1.0.1")))
-  );
-}
 
 class UsageError extends Error {}
 
@@ -156,33 +91,7 @@ function parseArguments(argv) {
   return { root: path.resolve(root), pnpm };
 }
 
-function normalizeExclusionEntry(rawEntry) {
-  const entry = rawEntry.trim();
-  if (entry.length >= 2 && entry.startsWith("'") && entry.endsWith("'")) {
-    return entry.slice(1, -1).replaceAll("''", "'");
-  }
-  if (entry.length >= 2 && entry.startsWith('"') && entry.endsWith('"')) {
-    try {
-      const unquoted = JSON.parse(entry);
-      if (typeof unquoted === "string") return unquoted;
-    } catch {
-      // Keep malformed quoting visible to the exact-entry comparison.
-    }
-  }
-  return entry;
-}
-
-function findExclusionEntryLine(text, expectedEntry) {
-  for (const line of text.split(/\r?\n/)) {
-    const item = /^ +-(?: +(.*))?$/.exec(line);
-    if (item && normalizeExclusionEntry(item[1] ?? "") === expectedEntry) {
-      return line;
-    }
-  }
-  return undefined;
-}
-
-function policyErrors(text, label, expectedEntries) {
+function policyErrors(text, label) {
   const values = new Map();
   const errors = [];
 
@@ -197,7 +106,6 @@ function policyErrors(text, label, expectedEntries) {
     }
 
     const [, key, rawValue = ""] = match;
-    if (key === AGE_EXCLUSION_KEY) continue;
     if (!POLICY.has(key)) {
       if (!NON_POLICY_KEYS.has(key))
         errors.push(`${label}: unknown top-level setting ${key}`);
@@ -220,63 +128,6 @@ function policyErrors(text, label, expectedEntries) {
     if (!values.has(key)) errors.push(`${label}: missing setting ${key}`);
   }
 
-  const lines = text.split(/\r?\n/);
-  const exclusionKeys = [];
-  const observedEntries = [];
-  for (const [index, line] of lines.entries()) {
-    if (/^\s/.test(line)) continue;
-    const match = /^([A-Za-z][A-Za-z0-9]*):(?:[ \t]*(.*))?$/.exec(line);
-    if (!match || match[1] !== AGE_EXCLUSION_KEY) continue;
-    exclusionKeys.push(index);
-    if ((match[2] ?? "").trim()) {
-      errors.push(
-        `${label}:${index + 1}: ${AGE_EXCLUSION_KEY} must use a block sequence`,
-      );
-      continue;
-    }
-
-    for (let next = index + 1; next < lines.length; next += 1) {
-      const itemLine = lines[next];
-      if (!itemLine.trim() || itemLine.trimStart().startsWith("#")) continue;
-      if (!/^\s/.test(itemLine)) break;
-      const item = /^ +-(?: +(.*))?$/.exec(itemLine);
-      if (!item) {
-        errors.push(
-          `${label}:${next + 1}: ${AGE_EXCLUSION_KEY} must contain only block sequence entries`,
-        );
-        continue;
-      }
-      observedEntries.push(normalizeExclusionEntry(item[1] ?? ""));
-    }
-  }
-  if (exclusionKeys.length !== 1) {
-    errors.push(
-      `${label}: ${AGE_EXCLUSION_KEY} must be defined exactly once, received ${exclusionKeys.length}`,
-    );
-  }
-
-  const expected = new Set(expectedEntries);
-  const counts = new Map();
-  for (const entry of observedEntries) {
-    counts.set(entry, (counts.get(entry) ?? 0) + 1);
-    if (!expected.has(entry)) {
-      errors.push(
-        `${label}: ${AGE_EXCLUSION_KEY} has unexpected entry ${entry || "an empty entry"}`,
-      );
-    }
-  }
-  for (const entry of expected) {
-    const count = counts.get(entry) ?? 0;
-    if (count === 0) {
-      errors.push(
-        `${label}: ${AGE_EXCLUSION_KEY} is missing exact entry ${entry}`,
-      );
-    } else if (count > 1) {
-      errors.push(
-        `${label}: ${AGE_EXCLUSION_KEY} duplicates exact entry ${entry}`,
-      );
-    }
-  }
   return errors;
 }
 
@@ -365,92 +216,6 @@ function assertRejected(label, result, pattern) {
   }
 }
 
-async function assertRejectedError(label, operation, pattern) {
-  try {
-    await operation();
-  } catch (error) {
-    if (pattern.test(error.message)) return;
-    throw new Error(
-      `${label} failed with an unexpected error: ${boundedOutput(error.message)}`,
-    );
-  }
-  throw new Error(`${label} did not fail with the expected policy error`);
-}
-
-function assertPolicyValidationRejects(
-  label,
-  workspace,
-  expectedEntries,
-  pattern,
-) {
-  const errors = policyErrors(workspace, label, expectedEntries);
-  if (errors.some((error) => pattern.test(error))) return;
-  throw new Error(
-    `${label} did not report the expected exact-exemption error: ${errors.join("; ")}`,
-  );
-}
-
-async function verifyExactExemptionPublication({
-  registry = PUBLICATION_METADATA_ORIGIN,
-  entries = [...new Set(CONFIGS.flatMap(([, , expected]) => expected))],
-} = {}) {
-  const outcomes = await Promise.all(
-    entries.map(async (entry) => {
-      const separator = entry.lastIndexOf("@");
-      const name = entry.slice(0, separator);
-      const version = entry.slice(separator + 1);
-      let response;
-      try {
-        response = await fetch(
-          `${registry.replace(/\/$/, "")}/${encodeURIComponent(name)}`,
-          {
-            headers: { accept: "application/json" },
-            signal: AbortSignal.timeout(10000),
-          },
-        );
-      } catch (error) {
-        return `cannot fetch publication metadata for ${entry}: ${boundedOutput(error.message)}`;
-      }
-      if (!response.ok) {
-        return `cannot fetch publication metadata for ${entry}: HTTP ${response.status}`;
-      }
-
-      let metadata;
-      try {
-        metadata = await response.json();
-      } catch (error) {
-        return `invalid publication metadata for ${entry}: ${boundedOutput(error.message)}`;
-      }
-      const versions = metadata?.versions;
-      if (
-        !versions ||
-        typeof versions !== "object" ||
-        !Object.hasOwn(versions, version)
-      ) {
-        return `publication metadata is missing ${entry}`;
-      }
-
-      const publishedAt = metadata?.time?.[version];
-      const publishedTime =
-        typeof publishedAt === "string" ? Date.parse(publishedAt) : Number.NaN;
-      if (!Number.isFinite(publishedTime)) {
-        return `publication metadata has no valid time for ${entry}`;
-      }
-      if (publishedTime > Date.now()) {
-        return `publication metadata has a future time for ${entry}: ${publishedAt}`;
-      }
-      return undefined;
-    }),
-  );
-  const errors = outcomes.filter(Boolean);
-  if (errors.length > 0) {
-    throw new Error(`publication metadata is invalid:\n${errors.join("\n")}`);
-  }
-  console.log(
-    `Verified valid, non-future publication metadata for ${entries.length} exact exemptions`,
-  );
-}
-
 async function exists(file) {
   try {
     await access(file);
@@ -465,11 +230,11 @@ async function main() {
   const targets = [];
   const errors = [];
 
-  for (const [label, relativePath, expectedEntries] of CONFIGS) {
+  for (const [label, relativePath] of CONFIGS) {
     try {
       const workspace = await readFile(path.join(root, relativePath), "utf8");
-      errors.push(...policyErrors(workspace, relativePath, expectedEntries));
-      targets.push({ label, workspace, expectedEntries });
+      errors.push(...policyErrors(workspace, relativePath));
+      targets.push({ label, workspace });
     } catch (error) {
       errors.push(`${relativePath}: ${error.message}`);
     }
@@ -479,60 +244,20 @@ async function main() {
       `workspace policy is not enforceable:\n${errors.join("\n")}`,
     );
 
-  const nextTarget = targets.find((target) => target.label === "next-consumer");
   const rootTarget = targets.find((target) => target.label === "root");
-  if (!nextTarget || !rootTarget) {
-    throw new Error(
-      "required root and next-consumer policy targets are missing",
-    );
+  if (!rootTarget) throw new Error("root policy target is missing");
+
+  for (const { label, workspace } of targets) {
+    const withException =
+      workspace + "\nminimumReleaseAgeExclude:\n  - next@16.4.1\n";
+    if (
+      !policyErrors(withException, label).some((error) =>
+        error.includes("minimumReleaseAgeExclude"),
+      )
+    ) {
+      throw new Error(`${label}: release-age exceptions must be rejected`);
+    }
   }
-  const nextEntryLine = findExclusionEntryLine(
-    nextTarget.workspace,
-    NEXT_TRAIN_ENTRIES[0],
-  );
-  const scopedNextEntryLine = findExclusionEntryLine(
-    nextTarget.workspace,
-    NEXT_TRAIN_ENTRIES[1],
-  );
-  if (!nextEntryLine || !scopedNextEntryLine) {
-    throw new Error("validated Next exemption entries are missing");
-  }
-  assertPolicyValidationRejects(
-    "missing Next train entry",
-    nextTarget.workspace.replace(`${nextEntryLine}\n`, ""),
-    nextTarget.expectedEntries,
-    /missing exact entry next@16\.4\.1/,
-  );
-  assertPolicyValidationRejects(
-    "duplicate Next train entry",
-    `${nextTarget.workspace.replace(/\s*$/, "")}\n${scopedNextEntryLine}\n`,
-    nextTarget.expectedEntries,
-    /duplicates exact entry @next\/env@16\.4\.1/,
-  );
-  assertPolicyValidationRejects(
-    "ranged Next train entry",
-    nextTarget.workspace.replace(nextEntryLine, "  - next@^16.4.1"),
-    nextTarget.expectedEntries,
-    /unexpected entry next@\^16\.4\.1/,
-  );
-  assertPolicyValidationRejects(
-    "ranged scoped Next train entry",
-    nextTarget.workspace.replace(
-      scopedNextEntryLine,
-      "  - '@next/env@^16.4.1'",
-    ),
-    nextTarget.expectedEntries,
-    /unexpected entry @next\/env@\^16\.4\.1/,
-  );
-  assertPolicyValidationRejects(
-    "Next entries in root workspace",
-    `${rootTarget.workspace.replace(/\s*$/, "")}\n  - next@16.4.1\n`,
-    rootTarget.expectedEntries,
-    /unexpected entry next@16\.4\.1/,
-  );
-  console.log(
-    "workspace-specific exact exemption lists reject missing, duplicate, ranged, and off-workspace entries",
-  );
 
   let version;
   try {
@@ -552,8 +277,6 @@ async function main() {
       `selected pnpm executable is ${version}; expected ${EXPECTED_PNPM}`,
     );
   }
-
-  await verifyExactExemptionPublication();
 
   const work = await mkdtemp(path.join(tmpdir(), "design-system-pnpm-policy."));
   let server;
@@ -636,15 +359,12 @@ async function main() {
         const times = { created: oldTime };
         for (const [version, fields] of Object.entries(PACKAGES[name])) {
           const data = tarballs.get(`${name}@${version}`);
-          const publishedAt =
-            mode === "invalid-time"
-              ? invalidTime
-              : mode === "future-time"
-                ? futureTime
-                : isYoungPublication(name, version, mode)
-                  ? youngTime
-                  : oldTime;
-          times[version] = publishedAt;
+          const young =
+            mode === "young" &&
+            (name === "policy-leaf"
+              ? version === "1.0.1"
+              : name !== "policy-parent");
+          times[version] = young ? youngTime : oldTime;
           versions[version] = {
             name,
             version,
@@ -667,11 +387,7 @@ async function main() {
             name,
             "dist-tags": { latest: versionNames.sort().at(-1) },
             versions,
-            ...(mode === "missing-time" ||
-            (mode === "missing-time-exempt" &&
-              name === "react-resizable-panels")
-              ? {}
-              : { time: times }),
+            ...(mode === "missing-time" ? {} : { time: times }),
           }),
         );
       } catch {
@@ -688,44 +404,6 @@ async function main() {
       });
     });
     const registry = `http://127.0.0.1:${server.address().port}`;
-
-    mode = "old";
-    await verifyExactExemptionPublication({
-      registry,
-      entries: nextTarget.expectedEntries,
-    });
-    for (const [metadataMode, label, pattern] of [
-      [
-        "missing-time",
-        "missing publication time for exact exemptions",
-        /no valid time/,
-      ],
-      [
-        "invalid-time",
-        "invalid publication time for exact exemptions",
-        /no valid time/,
-      ],
-      [
-        "future-time",
-        "future publication time for exact exemptions",
-        /future time/,
-      ],
-    ]) {
-      mode = metadataMode;
-      await assertRejectedError(
-        label,
-        () =>
-          verifyExactExemptionPublication({
-            registry,
-            entries: nextTarget.expectedEntries,
-          }),
-        pattern,
-      );
-    }
-    mode = "old";
-    console.log(
-      "publication metadata controls reject missing, invalid, and future times for the Next consumer allowlist",
-    );
 
     async function createCase(
       target,
@@ -768,14 +446,9 @@ async function main() {
       return result;
     }
 
-    async function assertRejectedFreshAndFrozen(
-      target,
-      label,
-      dependencies,
-      youngMode,
-    ) {
+    async function assertRejectedFreshAndFrozen(target, label, dependencies) {
       const fresh = await createCase(target, `${label}-fresh`, dependencies);
-      mode = youngMode;
+      mode = "young";
       const freshResult = await runPnpm(fresh, [
         "install",
         "--lockfile-only",
@@ -798,7 +471,7 @@ async function main() {
         `${target.label} ${label} mature lock creation`,
         lockResult,
       );
-      mode = youngMode;
+      mode = "young";
       const frozenResult = await runPnpm(frozen, [
         "install",
         "--frozen-lockfile",
@@ -832,123 +505,16 @@ async function main() {
       for (const [kind, dependencies] of [
         ["direct", { "policy-leaf": "1.0.1" }],
         ["transitive", { "policy-parent": "1.0.0" }],
+        ["panels", { "react-resizable-panels": "4.14.8" }],
+        ["next", { next: "16.4.1" }],
+        ["next-env", { "@next/env": "16.4.1" }],
       ]) {
-        mode = "old";
-        const ageCase = await createCase(target, kind, dependencies);
-        result = await runPnpm(ageCase, [
-          "install",
-          "--lockfile-only",
-          "--ignore-scripts",
-        ]);
-        assertSuccess(`${target.label} ${kind} age lock creation`, result);
-        mode = "young";
-        result = await runPnpm(ageCase, [
-          "install",
-          "--frozen-lockfile",
-          "--ignore-scripts",
-        ]);
-        assertRejected(
-          `${target.label} ${kind} frozen age gate`,
-          result,
-          AGE_ERROR_PATTERN,
-        );
+        await assertRejectedFreshAndFrozen(target, kind, dependencies);
       }
-
-      mode = "young-exempt";
-      const exempt = await createCase(target, "young-exempt", {
-        "react-resizable-panels": "4.14.8",
-      });
-      result = await runPnpm(exempt, [
-        "install",
-        "--lockfile-only",
-        "--ignore-scripts",
-      ]);
-      assertSuccess(
-        `${target.label} exact young exemption fresh install`,
-        result,
-      );
-      result = await runPnpm(exempt, [
-        "install",
-        "--frozen-lockfile",
-        "--ignore-scripts",
-      ]);
-      assertSuccess(
-        `${target.label} exact young exemption frozen install`,
-        result,
-      );
-
-      await assertRejectedFreshAndFrozen(
-        target,
-        "other-panels-version",
-        { "react-resizable-panels": "4.14.7" },
-        "young-other-panels",
-      );
-      await assertRejectedFreshAndFrozen(
-        target,
-        "unrelated-young",
-        { "policy-leaf": "1.0.1" },
-        "young",
-      );
-      await assertRejectedFreshAndFrozen(
-        target,
-        "young-under-exempt",
-        { "react-resizable-panels": "4.14.8" },
-        "young-transitive",
-      );
       console.log(
-        `${target.label}: mature, exact exemption, and direct/transitive age gates pass`,
+        `${target.label}: mature and direct/transitive age gates pass`,
       );
     }
-
-    const nextTrainDependencies = Object.fromEntries(
-      NEXT_TRAIN_PACKAGE_NAMES.map((name) => [name, NEXT_VERSION]),
-    );
-    mode = "young-next-train";
-    const nextTrain = await createCase(
-      nextTarget,
-      "young-next-train",
-      nextTrainDependencies,
-    );
-    let nextResult = await runPnpm(nextTrain, [
-      "install",
-      "--lockfile-only",
-      "--ignore-scripts",
-    ]);
-    assertSuccess(
-      "next-consumer coherent young Next train install",
-      nextResult,
-    );
-    nextResult = await runPnpm(nextTrain, [
-      "install",
-      "--frozen-lockfile",
-      "--ignore-scripts",
-    ]);
-    assertSuccess(
-      "next-consumer coherent young Next train frozen install",
-      nextResult,
-    );
-
-    await assertRejectedFreshAndFrozen(
-      nextTarget,
-      "other-next-version",
-      { next: "16.4.0" },
-      "young-other-next",
-    );
-    await assertRejectedFreshAndFrozen(
-      rootTarget,
-      "next-train-outside-next-consumer",
-      nextTrainDependencies,
-      "young-next-train",
-    );
-    await assertRejectedFreshAndFrozen(
-      nextTarget,
-      "young-transitive-with-next-train",
-      { next: NEXT_VERSION, "policy-parent": "1.0.0" },
-      "young-next-transitive",
-    );
-    console.log(
-      "next-consumer: coherent Next train exemption and workspace, version, and transitive age gates pass",
-    );
 
     mode = "missing-time";
     const missingTime = await createCase(rootTarget, "missing-time", {
@@ -962,23 +528,6 @@ async function main() {
     assertRejected(
       "missing publication time gate",
       missingTimeResult,
-      /MISSING_TIME|publish.*time|missing.*time/i,
-    );
-
-    mode = "missing-time-exempt";
-    const missingExemptTime = await createCase(
-      rootTarget,
-      "missing-time-exempt",
-      { "react-resizable-panels": "4.14.8" },
-    );
-    const missingExemptTimeResult = await runPnpm(missingExemptTime, [
-      "install",
-      "--lockfile-only",
-      "--ignore-scripts",
-    ]);
-    assertRejected(
-      "excluded package missing publication time gate",
-      missingExemptTimeResult,
       /MISSING_TIME|publish.*time|missing.*time/i,
     );
 
@@ -1046,9 +595,6 @@ async function main() {
 
     console.log(
       "missing-time, unknown-setting, override, and build approval controls pass",
-    );
-    console.log(
-      "react-resizable-panels@4.14.8 missing publication time is rejected despite the exact exemption",
     );
     console.log(
       `Verified pnpm ${EXPECTED_PNPM} policy across ${targets.length} workspace configs`,
