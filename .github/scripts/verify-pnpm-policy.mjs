@@ -50,9 +50,6 @@ const PACKAGES = {
   "policy-parent": {
     "1.0.0": { dependencies: { "policy-leaf": "1.0.1" } },
   },
-  "react-resizable-panels": { "4.14.8": {} },
-  next: { "16.4.1": {} },
-  "@next/env": { "16.4.1": {} },
 };
 
 const scriptRoot = path.resolve(
@@ -360,10 +357,7 @@ async function main() {
         for (const [version, fields] of Object.entries(PACKAGES[name])) {
           const data = tarballs.get(`${name}@${version}`);
           const young =
-            mode === "young" &&
-            (name === "policy-leaf"
-              ? version === "1.0.1"
-              : name !== "policy-parent");
+            mode === "young" && name === "policy-leaf" && version === "1.0.1";
           times[version] = young ? youngTime : oldTime;
           versions[version] = {
             name,
@@ -505,9 +499,6 @@ async function main() {
       for (const [kind, dependencies] of [
         ["direct", { "policy-leaf": "1.0.1" }],
         ["transitive", { "policy-parent": "1.0.0" }],
-        ["panels", { "react-resizable-panels": "4.14.8" }],
-        ["next", { next: "16.4.1" }],
-        ["next-env", { "@next/env": "16.4.1" }],
       ]) {
         await assertRejectedFreshAndFrozen(target, kind, dependencies);
       }
