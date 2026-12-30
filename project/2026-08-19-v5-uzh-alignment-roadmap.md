@@ -4,7 +4,7 @@
 
 The UZH token and theme changes landed in v5. The [GA roadmap](2026-08-10-v5-ga-readiness-roadmap.md#next-implementation-packages) owns delivery order and consumer status. This document owns the visual and manual acceptance criteria. The [official release index](https://www.frontend.uzh.ch/prod/releases.json) still lists 2.11.0 first. Keep the [October source comparison](#official-styleguide-review--2026-10-23) and [ADR0005](../docs/adr/0005-uzh-corporate-design-is-a-reference-not-a-constraint.md) as the application-design baseline.
 
-The [dependency draft](https://github.com/uzh-bf/design-system/pull/246) passed 704 token checks, 336 responsive and consumer override assertions and 226 interaction cases locally. Automated coverage leaves these acceptance tasks open.
+The [merged picker build](https://github.com/uzh-bf/design-system/actions/runs/52718300478) includes the [dependency update](https://github.com/uzh-bf/design-system/pull/246). It passed 704 token checks, 336 responsive and consumer override assertions and 228 interaction cases. Chromium covered keyboard navigation at 568 × 320 in both themes. The following acceptance tasks still need manual evidence.
 
 | Owner | Required observation | Completion evidence |
 | --- | --- | --- |
