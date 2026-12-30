@@ -3,16 +3,6 @@
 /** @type {import("syncpack").RcFile} */
 const config = {
   customTypes: {},
-  dependencyTypes: [
-    'dev',
-    'local',
-    'overrides',
-    'peer',
-    'pnpmOverrides',
-    'prod',
-    'resolutions',
-  ],
-  filter: '.',
   indent: '  ',
   semverGroups: [],
   sortAz: [
@@ -52,7 +42,8 @@ const config = {
     'cypress/package.json',
     'docs/package.json',
   ],
-  versionGroups: [],
+  // Workspace overrides constrain transitive versions independently of manifest ranges.
+  versionGroups: [{ dependencyTypes: ['pnpmOverrides'], isIgnored: true }],
 }
 
 module.exports = config
