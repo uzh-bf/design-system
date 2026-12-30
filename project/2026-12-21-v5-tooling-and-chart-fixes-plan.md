@@ -18,6 +18,8 @@ Diagnose failures from the producing job. Retry only evidenced infrastructure fa
 
 ## Progress
 
+- December 30 — Source and local verification complete through `c00ad42ce`. Exact-head review and hosted checks remain on the draft. See [results and outstanding risks](#december-30-results).
+
 - Baseline on December 21: 47 distinct advisory URLs in nine locks. The previous Recharts 3.10.1 keyboard reproduction settled at 561 px document width in a 390 px viewport. The earlier alpha release is complete.
 
 ### December 30 update
@@ -36,6 +38,34 @@ Keep the same v5 target and full review process. The first useful proof is a cle
 #### Tool migration evaluation
 
 Isolate each major in a disposable copy and compare both together. For Syncpack 15.5.0, check config loading, package scope, mismatches and positive and negative controls. For vite-plugin-dts 5.1.2, preserve both declaration output paths, all three entry points and the existing extractor version. Compare the emitted files, packed manifest, peers, and the combined dependency graph. Do not carry an experiment into the frozen locks.
+
+### December 30 results
+
+The [dependency draft](https://github.com/uzh-bf/design-system/pull/246) now includes the compatible lock corrections through `c00ad42ce`. The first registry response listed five distinct matches on the incoming draft. A later response included the [minimatch 11 advisory](https://github.com/advisories/GHSA-p9q2-3w37-w9wr) published December 30. We used **one npm bulk response** covering all three graphs for the comparison below. Counts are distinct advisory URLs across the nine frozen locks. They measure version matches, not application exploitability.
+
+| Revision | Distinct registry pairs | Distinct advisory URLs | Fixture locks with matches |
+| --- | ---: | ---: | ---: |
+| v5 `e8208e375` | 1,476 | 61 | 8 |
+| Incoming draft `5e6387e44` | 1,440 | 6 | 8 |
+| Corrected draft `c00ad42ce` | 1,441 | 4 | 0 |
+
+The nine original lock hashes matched the recorded inputs. pnpm changed only es-toolkit 1.52.0 to [1.54.0](https://registry.npmjs.org/es-toolkit/1.54.0) in the first step. Both Recharts endpoints resolve it through their declared range. Ladle's rehype-raw accepts [hast-util-raw 9.2.2](https://registry.npmjs.org/hast-util-raw/9.2.2), which selects parse5 8.1.1 and entities 9.0.0 in the root. These updates remove the [es-toolkit](https://github.com/advisories/GHSA-mc5p-3gj7-h877) and [parse5](https://github.com/advisories/GHSA-wp8c-jm64-5g84) findings. All four added pairs passed age, deprecation and integrity checks. The eight fixture installs matched all 305 files of the previous package. The rebuilt archive is byte-identical. No consumer lock has been changed outside this repository.
+
+**Remaining root matches**
+
+- [Minimatch 9](https://github.com/advisories/GHSA-g3hv-75wg-m249) has [two moderate matches](https://github.com/advisories/GHSA-c859-jr93-m5j4). Its two parents require the tool migrations below.
+- Minimatch 11.0.10 through typescript-eslint has one moderate match. The first fixed version 11.0.25 was published December 25 at 21:29 UTC. Recheck availability and the full graph on January 8, 2027 after 21:30 UTC.
+- [Koa 2.16.4](https://github.com/advisories/GHSA-hmmp-q352-cg4j) through Ladle 5.1.1 has one low match. Ladle requests `^2.15.4`. Wait for a compatible upstream fix or review a Ladle migration separately.
+
+**Migration trial and decision**
+
+Tested both tools individually and together in isolated copies of the draft using Node 24.22.1 and pnpm 12.12.1. The combined install removed minimatch 9. All 22 new registry pairs matched the cutoff and integrity checks and had no advisory matches. These trials did not change the committed manifests.
+
+- Syncpack 15.5.0 rejected the v13 `dependencyTypes` and `filter` settings. Remove both and account for [workspace YAML overrides in v15](https://syncpack.dev/guide/migrate-v15/). A trial ignoring those new YAML inputs preserved the prior manifest scope. The [new lint command](https://syncpack.dev/guide/migrate-v14/) caught seeded local and external mismatches. It reported 27 existing differences. The eight additional v13 reports were valid `workspace:*` links. Preserve those links and intentional peer ranges. Do not run bulk fixes.
+- vite-plugin-dts 5.1.2 with the previously resolved API Extractor 7.52.8 declared explicitly, `outDirs` and `bundleTypes` produced byte-identical declarations in both output directories and passed type checks. Only the packed manifest's development dependencies changed. Repeat the three consumer cells before adopting this change.
+- Recommend a separate tooling migration with both parents, native binary checks on supported platforms and the established build, package and CI gates. Keep the existing majors in this draft.
+
+Frozen installs, the four policy suites, 27 guard tests, root build, types, lint, formatting, all size and import checks, 1,040 theme assertions, Ladle build, 226 interaction cases, all three packed configurations and 108 Next browser cases passed locally. The fresh npm check validated 242 records. The [GA roadmap](2026-08-10-v5-ga-readiness-roadmap.md#next-implementation-packages) owns the remaining sequence. Verify final review and hosted checks on the published draft head.
 
 ## Slice acceptance and ownership
 

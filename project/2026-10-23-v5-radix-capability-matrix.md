@@ -6,6 +6,12 @@ remain open where stated. Inventory: 2026-10-23; status reconciled 2026-10-25. L
 [GA roadmap](2026-08-10-v5-ga-readiness-roadmap.md#next-implementation-packages)
 owns ordering; this matrix owns the finite capability denominator.
 
+## December 30, 2026 — upstream check
+
+The [December 28 upstream revision](https://github.com/shadcn-ui/ui/tree/00d00f6a6c64c5854dcfa5be1351d9f00c57383c/apps/v4/registry/bases/radix) still matches the December 21 comparison below. All eight top-level entries and the 63 UI files plus their manifest have the same Git object IDs. Keep the Radix recipes, the classic Combobox and the existing block composition strategy. Recharts remains application-owned under [ADR0007](../docs/adr/0007-application-owned-recharts-runtime.md).
+
+[shadcn CLI 4.24.1](https://github.com/shadcn-ui/ui/releases/tag/shadcn%404.24.1) and [@shadcn/react 0.3.1](https://registry.npmjs.org/@shadcn%2freact/0.3.1) remain the latest published versions. [Draft #246](https://github.com/uzh-bf/design-system/pull/246) holds the coordinated Radix updates. Additional patches have matured since that selection. Evaluate them together at the next compatibility refresh and recheck shared module identity. No new registry component requires a port.
+
 ## December 21, 2026 — upstream check
 
 The [current shadcn Radix base](https://github.com/shadcn-ui/ui/tree/b37b8de86abf8da35698ac8a0249118959330ed6/apps/v4/registry/bases/radix)

@@ -1,5 +1,34 @@
 # Roadmap — Design System v5 GA readiness
 
+## Release status — December 30, 2026
+
+**v5 is in alpha.** The five development stacks landed. [Release metadata #243](https://github.com/uzh-bf/design-system/pull/243) merged into [v5 at e8208e375](https://github.com/uzh-bf/design-system/commit/e8208e375c02c70fe9b515e30ef595c5cf1631f2) on December 21. [npm](https://registry.npmjs.org/@uzh-bf%2fdesign-system) still serves `5.0.0-alpha.7` on `alpha` and `4.1.9` on `latest`. The [release record](2026-10-28-v5-alpha-release-plan.md#progress) covers publication and the deferred license packaging discrepancy.
+
+- **Landed.** All ten Formik-equivalent families have React Hook Form controls behind the dedicated client entry. Formik stays through v5. Keep the [Radix scope](../docs/adr/0008-radix-compatible-shadcn-scope.md), application-owned Recharts, shared resizable panels, and neutral and UZH themes. The [registry comparison](2026-10-23-v5-radix-capability-matrix.md#december-30-2026--upstream-check) found no new Radix recipes.
+- **In review.** [Dependency draft #246](https://github.com/uzh-bf/design-system/pull/246) targets v5. The [December 21 checks](https://github.com/uzh-bf/design-system/actions/runs/50771052020) qualified the first Radix update. The [December 30 changes](2026-12-21-v5-tooling-and-chart-fixes-plan.md#december-30-results) refresh the frozen graphs and retain the 14-day window without exceptions. Check the draft for the current revision's review and CI results.
+- **Consumer action.** The packed fixture fits at 390 px with Recharts 3.11.3 after 90 frames. The same check reached 561 px on 3.8.0 and 3.10.1. Applications supply the peer. Keep the 3.8.0 minimum coverage and qualify the modern endpoint explicitly in each application.
+
+### Next implementation packages
+
+The order below supersedes earlier package queues. Each owner records the tested commit, installed versions, evidence and any unresolved risk. Keep the last verified candidate when a check fails. A draft, a merge and a published package are separate decisions.
+
+1. **Close the short-viewport picker regression.** The component owner should restore the available-height limit and vertical scrolling from [the stable fix](https://github.com/uzh-bf/design-system/pull/199) while retaining v5 labels, focus and styling. On both the v5 base and the dependency candidate the open DateTimePicker reached y=397 in a 568 × 320 viewport. All three time inputs were offscreen. Require keyboard reachability after layout settles, focus return on Escape and unclipped desktop behavior in both themes.
+2. **Resolve development-tool advisories.** The [tooling plan](2026-12-21-v5-tooling-and-chart-fixes-plan.md#december-30-results) owns the exact findings and migration trials. Review Syncpack 15 and vite-plugin-dts 5 together to retire minimatch 9. Recheck the minimatch 11 fix after January 8 at 21:30 UTC and track a compatible Koa fix for Ladle. Re-audit all nine locks before landing or cutting another candidate. No cross-major override or age waiver.
+3. **Qualify the integrated candidate.** After separately approved integration, rebuild once, compare the archive and declarations, run the full three-cell packed matrix and verify the exact artifact in the applications below. Resolve the [UZH and manual checks](2026-08-19-v5-uzh-alignment-roadmap.md#december-30-2026--acceptance) against the actual build. Review deprecated ESLint 9, React Font Awesome 0.2 and tw-animate-css 1.3 separately. Maintain lower-bound coverage when moving the current endpoints.
+4. **Reconcile promotion.** [Promotion draft #179](https://github.com/uzh-bf/design-system/pull/179) conflicts with `main`. A local conflict preview against `ac0ac7616` identified seven paths spanning the CI workflow, ignore rules, changelog, design-system manifest, DateTimePicker and both pnpm files. Recompute before integration. Preserve the stable viewport fix, generated release notes and v5 publication controls. Require merged-result evidence and a separate promotion decision.
+
+### Application acceptance
+
+The following are manifest observations at the linked revisions. A manifest alone does not prove the installed graph or runtime behavior. Each application owner must verify the same candidate and rerun the relevant journey before GA.
+
+| Application | Verified scope | Required evidence |
+| --- | --- | --- |
+| [Klicker pilot](https://github.com/uzh-bf/klicker-uzh/pull/6652) | At `f0dfec3b2c`, PWA and Manage declare alpha.7 and Recharts 3.8.0. The focused Live Quiz proof below remains valid for its original scope. The draft conflicts with v3. | Reconcile the base, test the supported chart fix, run the production build and application CI, then repeat saved layouts, Manage and compact German evaluation checks. |
+| [GBL pilot](https://github.com/uzh-bf/gbl-uzh/pull/224) | At `afeee07fe`, the demo declares alpha.5 and Recharts 2.15.4. The UI package also declares Recharts 2.15.4. | Reconcile the Recharts 3 peer across both packages, verify the installed design system and repeat the RHF demo journey. |
+| [VetSim](https://github.com/rschlaefli/vet-platform/pull/18) | The earlier adoption merged. The root manifest at `e300abea0` pins alpha.2. | Verify current peers and artifact identity, server imports, theme ownership and a representative form with the new candidate. |
+
+Klicker and GBL remain on merge hold. This roadmap grants no consumer changes, readiness, merge, release or deployment.
+
 ## Alpha.7 release and consumer testing — December 14, 2026
 
 All 28 PRs across the five approved development stacks are merged into `v5@3d4145f0690b3228fe7529cd46721617c2f11687`. Exact landed trees equal their qualified source, and merged-result [CI](https://github.com/uzh-bf/design-system/actions/runs/40743857513) and [Build](https://github.com/uzh-bf/design-system/actions/runs/40743858797) pass. Earlier draft/head statements below are historical evidence.
@@ -8,7 +37,7 @@ The [release workflow](https://github.com/uzh-bf/design-system/actions/runs/4076
 
 The [Klicker pilot](https://github.com/uzh-bf/klicker-uzh/pull/6652) passed the focused Live Quiz journey on November 1 at `f0dfec3b2c`. All nine installations matched the published package. The PWA passed 17 tests, type checking and lint. Chromium verified server rendering, saved layouts, keyboard resizing and persistence across reload, block changes and manual selection across a refetch. This run supersedes the October 31 test loader failure.
 
-### Remaining GA work
+### Remaining GA work as of December 14
 
 - Recheck the native Recharts keyboard tooltip after a resize. On October 28, Recharts 3.10.1 still produced a 561 px document after 90 frames at a 390 px viewport.
 - Refresh the nine-lock audit under the fourteen-day policy. The October 28 audit covered 1,476 registry pairs. It found five root tooling advisory matches involving postcss-selector-parser 6.1.4 and fast-uri 3.1.8. All eight fixture locks passed that audit. The November maturity dates for the proposed fixes have passed.
@@ -17,11 +46,11 @@ The [Klicker pilot](https://github.com/uzh-bf/klicker-uzh/pull/6652) passed the 
 
 The sections below preserve earlier checkpoints and their original scope.
 
-## Panels exception and current dependency package — October 26
+## Historical Panels exception and dependency package — October 26
 
 Exact `react-resizable-panels@4.14.8` has the user's explicit age exception. Continue pnpm 12.12.1 adoption in [draft #241](https://github.com/uzh-bf/design-system/pull/241) under the [amended execution plan](2026-10-26-v5-pnpm12-migration-plan.md). The fourteen-day rule remains strict for every other package and version. The earlier November 3 calendar hold is superseded; current graph, native-build, package/browser, review and CI qualification remain required. Advisory closure, manual accessibility and exact real-consumer acceptance remain GA gates. A reproducible native Recharts keyboard-tooltip resize defect is also open: both supported endpoints can retain a stale tooltip coordinate and overflow a compact viewport. The pre-migration graph reproduces it; immediate green viewport assertions do not close this finding. No dependency source patch or weakened check is permitted.
 
-## Identity and status
+## Historical identity and status — October 26
 
 - Date: 2026-08-10; current execution index refreshed 2026-10-26
 - Status: GA blocked. Input correctness, consumer CSS, durable contract gates,
@@ -140,6 +169,8 @@ Historical inputs:
   documentation when selecting Size Limit or Playwright configuration.
 
 ## Current execution index — 2026-10-23
+
+This dated index preserves the October evidence. Use [the current sequence](#next-implementation-packages) for new work.
 
 ### Approved native dependency continuation — October 26
 
@@ -338,7 +369,7 @@ The [DS plan](2026-10-23-v5-rhf-parity-plan.md#progress) owns the library proof.
 These results qualify the recorded candidate, not the later integrated GA
 candidate or registry contents. The user explicitly holds GBL and Klicker merges.
 
-### Next implementation packages
+### October 26 package sequence
 
 The October 26 dependency/consumer review recommends this order. These packages
 require their own bounded execution plans; this roadmap update changes no
@@ -929,6 +960,8 @@ Stop the active package and report when:
   publication, deployment, secret access, or production action.
 
 ## Progress
+
+- 2026-12-30 — Reconciled landed stacks, the alpha release, post-release draft, consumer versions and remaining gates in the [current status](#release-status--december-30-2026).
 
 - 2026-10-23: User expanded v5 GA to full Formik-to-RHF parity, retained Formik through v5, full official shadcn Radix coverage and auxiliaries, and current UZH alignment. Refreshed upstream release/source evidence, reconciled the completed Klicker draft pilot, and superseded blanket additive/major deferrals for required capabilities. This entry records requirements and planning; no feature implementation or release is claimed.
 
