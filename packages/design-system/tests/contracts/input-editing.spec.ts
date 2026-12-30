@@ -98,6 +98,31 @@ for (const theme of ['neutral', 'uzh'] as const) {
       await expect(minutes).toHaveValue('42')
     })
 
+    test('keeps the focused time controls visible in short viewports', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 568, height: 320 })
+      const trigger = page.locator('[data-test="editing-date-trigger"]')
+      await trigger.press('Enter')
+      const dialog = page.getByRole('dialog')
+      await expect(dialog).toBeVisible()
+      await dialog.evaluate(async (element) => {
+        await Promise.all(
+          element.getAnimations().map((animation) => animation.finished)
+        )
+      })
+      await expect(dialog).toBeInViewport({ ratio: 1 })
+
+      const fields = dialog.getByRole('textbox')
+      await fields.first().focus()
+      await page.keyboard.press('Tab')
+      await page.keyboard.press('Tab')
+      await expect(fields.last()).toBeFocused()
+      await expect(fields.last()).toBeInViewport({ ratio: 1 })
+      await page.keyboard.press('Escape')
+      await expect(trigger).toBeFocused()
+    })
+
     test('accepts clipboard paste and synchronizes externally controlled time and period', async ({
       page,
       context,
