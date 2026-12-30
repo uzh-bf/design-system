@@ -15,6 +15,12 @@ The [Klicker pilot](https://github.com/uzh-bf/klicker-uzh/pull/6652) passed the 
 - Verify the Klicker production build, required application CI, broader Manage coverage and compact German evaluation layout. Confirm the exact registry package in [GBL](https://github.com/uzh-bf/gbl-uzh/pull/224).
 - Complete manual assistive technology, Safari and device testing. Reconcile the [v5 promotion draft](https://github.com/uzh-bf/design-system/pull/179) with the stable branch before GA. Consumer merges and promotion each require their own decision.
 
+## Build tools and the next test candidate — December 30, 2026
+
+The [tooling migration](2026-12-30-v5-tooling-migration-plan.md#december-30-verification) and [short-viewport picker fix](https://github.com/uzh-bf/design-system/pull/247) have passed local checks together with [the dependency refresh](https://github.com/uzh-bf/design-system/pull/246). The combined build passed 228 Ladle interactions and 108 Next.js cases. Its eight fixture locks had no advisory matches. Two root tooling advisories remain, in Koa and minimatch 11. The migration alone still inherits the old glob dependency from v5.
+
+Next, verify the landed dependency and picker changes, regenerate the migration locks against that base and repeat the audit. Prepare the changelog from the published alpha.7 tag with the release script. Rebuild from the actual integrated history before publication. Application owners need the exact new package for Klicker and GBL acceptance, including keyboard resizing with Recharts 3.11.3. Manual assistive technology, Safari, device testing and promotion remain open.
+
 The sections below preserve earlier checkpoints and their original scope.
 
 ## Panels exception and current dependency package — October 26
