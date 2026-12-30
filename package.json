@@ -24,7 +24,7 @@
     "prettier": "3.5.3",
     "size-limit": "11.2.0",
     "standard-version": "9.5.0",
-    "syncpack": "13.0.4",
+    "syncpack": "15.5.0",
     "turbo": "2.11.7",
     "typescript": "5.8.3"
   },

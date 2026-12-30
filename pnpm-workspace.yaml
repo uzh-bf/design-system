@@ -36,7 +36,6 @@ overrides:
   ajv@>=8.0.0 <8.20.0: 8.20.0
   svgo@>=2.0.0 <2.8.4: 2.8.4
   flatted@>=3.0.0 <3.4.4: 3.4.4
-  effect@>=3.0.0 <3.22.3: 3.22.2
   handlebars@>=4.0.0 <4.7.10: 4.7.10
   picomatch@>=2.0.0 <2.3.2: 2.3.2
   picomatch@>=4.0.0 <4.0.7: 4.0.7
@@ -123,7 +122,6 @@ overrides:
   "@typescript-eslint/visitor-keys@": 8.71.1
   baseline-browser-mapping@: 2.11.28
   caniuse-lite@: 1.0.30001815
-  effect@: 3.22.2
   electron-to-chromium@: 1.5.452
   immer@: 11.1.21
   minimizer-webpack-plugin@: 5.13.0

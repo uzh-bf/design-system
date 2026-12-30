@@ -74,12 +74,12 @@ export default defineConfig({
       ? []
       : [
           dts({
-            outDir: ['dist', 'types'],
+            outDirs: ['dist', 'types'],
             // include: ['src/index.ts'],
             // exclude: ['src/ignore'],
             // aliasesExclude: [/^@components/],
             // staticImport: true,
-            rollupTypes: true,
+            bundleTypes: true,
             // insertTypesEntry: true,
             tsconfigPath: './tsconfig.build.json',
           }),
