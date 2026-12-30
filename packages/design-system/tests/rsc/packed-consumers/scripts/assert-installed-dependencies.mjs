@@ -8,8 +8,6 @@ import { fileURLToPath } from 'node:url'
 const RELEASE_AGE_MS = 20160 * 60 * 1000
 const RELEASE_AGE_CONCURRENCY = 6
 const RELEASE_AGE_FAILURE_LIMIT = 20
-const EXEMPT_PACKAGE = 'react-resizable-panels'
-const EXEMPT_VERSION = '4.14.8'
 
 async function fetchRegistryMetadata(packageName) {
   const response = await fetch(
@@ -23,6 +21,52 @@ async function fetchRegistryMetadata(packageName) {
     throw new Error(`HTTP ${response.status}`)
   }
   return response.json()
+}
+
+function registryName(packages, recordPath, entry) {
+  // npm omits resolved for dependencies bundled inside a registry tarball.
+  // Require a declared child and still check its own publication date.
+  if (entry.inBundle === true && entry.resolved === undefined) {
+    const separator = '/node_modules/'
+    const index = recordPath.lastIndexOf(separator)
+    const parent = packages[recordPath.slice(0, index)]
+    const name = recordPath.slice(index + separator.length)
+    if (
+      index < 1 ||
+      parent?.link === true ||
+      !parent?.resolved?.startsWith('https://registry.npmjs.org/') ||
+      !Array.isArray(parent.bundleDependencies) ||
+      !parent.bundleDependencies.includes(name) ||
+      !/^(?:@[a-z0-9._-]+\/)?[a-z0-9_-][a-z0-9._-]*$/i.test(name)
+    ) {
+      throw new Error(`unsupported bundled dependency: ${recordPath}`)
+    }
+    return name
+  }
+  if (typeof entry.resolved !== 'string' || !entry.resolved) {
+    throw new Error(`unsupported package-lock record: ${recordPath}`)
+  }
+
+  let resolved
+  try {
+    resolved = new URL(entry.resolved)
+  } catch {
+    throw new Error(`unsupported package source: ${recordPath}`)
+  }
+  if (resolved.origin !== 'https://registry.npmjs.org') {
+    throw new Error(`unsupported non-registry package source: ${recordPath}`)
+  }
+  const marker = resolved.pathname.indexOf('/-/')
+  let packageName
+  try {
+    packageName = decodeURIComponent(resolved.pathname.slice(1, marker))
+  } catch {
+    throw new Error(`invalid registry package name: ${recordPath}`)
+  }
+  if (marker < 2 || !packageName) {
+    throw new Error(`invalid registry package source: ${recordPath}`)
+  }
+  return packageName
 }
 
 export async function assertRegistryReleaseAge(
@@ -70,29 +114,7 @@ export async function assertRegistryReleaseAge(
       localRecords += 1
       continue
     }
-    if (typeof entry.resolved !== 'string' || !entry.resolved) {
-      throw new Error(`unsupported package-lock record: ${recordPath}`)
-    }
-
-    let resolved
-    try {
-      resolved = new URL(entry.resolved)
-    } catch {
-      throw new Error(`unsupported package source: ${recordPath}`)
-    }
-    if (resolved.origin !== 'https://registry.npmjs.org') {
-      throw new Error(`unsupported non-registry package source: ${recordPath}`)
-    }
-    const marker = resolved.pathname.indexOf('/-/')
-    let packageName
-    try {
-      packageName = decodeURIComponent(resolved.pathname.slice(1, marker))
-    } catch {
-      throw new Error(`invalid registry package name: ${recordPath}`)
-    }
-    if (marker < 2 || !packageName) {
-      throw new Error(`invalid registry package source: ${recordPath}`)
-    }
+    const packageName = registryName(lock.packages, recordPath, entry)
     if (typeof entry.version !== 'string' || !entry.version) {
       throw new Error(`registry package has no exact version: ${recordPath}`)
     }
@@ -106,7 +128,6 @@ export async function assertRegistryReleaseAge(
 
   const failures = []
   let nextPackage = 0
-  let youngExemptions = 0
   const packages = [...versionsByName]
   const worker = async () => {
     while (nextPackage < packages.length) {
@@ -149,11 +170,7 @@ export async function assertRegistryReleaseAge(
           failures.push(`${packageSpec}: publication time is in the future`)
           continue
         }
-        const young = currentTime - publishedTime < RELEASE_AGE_MS
-        const exactExemption =
-          packageName === EXEMPT_PACKAGE && version === EXEMPT_VERSION
-        if (young && exactExemption) youngExemptions += 1
-        if (young && !exactExemption) {
+        if (currentTime - publishedTime < RELEASE_AGE_MS) {
           failures.push(`${packageSpec}: below minimum release age`)
         }
       }
@@ -179,7 +196,6 @@ export async function assertRegistryReleaseAge(
     uniqueRegistryPackages: versionsByName.size,
     localRecords,
     rootRecords,
-    youngExemptions,
   }
 }
 
@@ -271,7 +287,7 @@ export function assertInstalledDependencies(fixtureArg) {
     )
   }
   const endpoint = fixture.dependencies?.recharts
-  if (!['3.8.0', '3.10.1'].includes(endpoint)) {
+  if (!['3.8.0', '3.11.3'].includes(endpoint)) {
     throw new Error(`unsupported fixture Recharts endpoint: ${endpoint}`)
   }
   const recharts = installedPackage(requireFromFixture, 'recharts')
@@ -318,10 +334,10 @@ export function assertInstalledDependencies(fixtureArg) {
 
 export function stageRecharts(fixtureArg) {
   const fixtureDir = path.resolve(fixtureArg)
-  const requested = (process.env.RECHARTS_VERSION ?? '').trim() || '3.10.1'
+  const requested = (process.env.RECHARTS_VERSION ?? '').trim() || '3.11.3'
   const rhf = (process.env.RHF_VERSION ?? '').trim() || '7.90.0'
   if (
-    !['3.8.0', '3.10.1'].includes(requested) ||
+    !['3.8.0', '3.11.3'].includes(requested) ||
     !['7.59.0', '7.90.0'].includes(rhf) ||
     (requested === '3.8.0' && rhf !== '7.90.0')
   ) {
@@ -331,8 +347,8 @@ export function stageRecharts(fixtureArg) {
   }
   const manifestPath = path.join(fixtureDir, 'package.json')
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
-  if (manifest.dependencies?.recharts !== '3.10.1') {
-    throw new Error('fixture must commit Recharts 3.10.1')
+  if (manifest.dependencies?.recharts !== '3.11.3') {
+    throw new Error('fixture must commit Recharts 3.11.3')
   }
   if (requested === '3.8.0') {
     manifest.dependencies.recharts = requested
@@ -357,7 +373,7 @@ if (
     if (!second) throw new Error('release-age requires a package-lock path')
     const summary = await assertRegistryReleaseAge(second)
     console.log(
-      `registry release age pass (${summary.registryRecords} records, ${summary.uniqueRegistryPackages} packages, ${summary.youngExemptions} exact exemptions)`
+      `registry release age pass (${summary.registryRecords} records, ${summary.uniqueRegistryPackages} packages)`
     )
   } else {
     if (!first)
