@@ -973,9 +973,8 @@ const DateTimePicker = ({
       >
         <div
           className={cn(
-            'w-fit',
-            granularity !== 'day' &&
-              'border-control-border bg-surface overflow-hidden rounded-lg border shadow-lg'
+            'max-h-(--radix-popover-content-available-height) w-fit overflow-y-auto rounded-lg shadow-lg',
+            granularity !== 'day' && 'border-control-border bg-surface border'
           )}
         >
           <Calendar
@@ -1006,7 +1005,8 @@ const DateTimePicker = ({
             data={props.dataCalendar}
             className={cn(
               '[&_.rdp-weekday]:text-foreground [&_.rdp-weekday]:opacity-100',
-              granularity !== 'day' && 'rounded-none border-0 shadow-none'
+              'shadow-none',
+              granularity !== 'day' && 'rounded-none border-0'
             )}
             weekStartsOn={props.weekStartsOn}
             showWeekNumber={props.showWeekNumber}
