@@ -1,10 +1,24 @@
 # Roadmap — v5 UZH alignment: reconciling the CD conformance and consumer-driven reviews
 
+## December 30, 2026 — acceptance
+
+The UZH token and theme changes landed in v5. The [GA roadmap](2026-08-10-v5-ga-readiness-roadmap.md#next-implementation-packages) owns delivery order and consumer status. This document owns the visual and manual acceptance criteria. The [official release index](https://www.frontend.uzh.ch/prod/releases.json) still lists 2.11.0 first. Keep the [October source comparison](#official-styleguide-review--2026-10-23) and [ADR0005](../docs/adr/0005-uzh-corporate-design-is-a-reference-not-a-constraint.md) as the application-design baseline.
+
+The [dependency draft](https://github.com/uzh-bf/design-system/pull/246) passed 704 token checks, 336 responsive and consumer override assertions and 226 interaction cases locally. Automated coverage leaves these acceptance tasks open.
+
+| Owner | Required observation | Completion evidence |
+| --- | --- | --- |
+| Component maintainer | In both themes, open DateTimePicker at 568 × 320, navigate to the final time field, and dismiss with Escape. Also check portrait and desktop. | The popup fits after animation settles, the focused field is visible, and focus returns to its trigger. Current v5 places the final field at y=352. |
+| Accessibility reviewer | Exercise validation errors, dialog background isolation and focus return, menu navigation, and chart resize with an active keyboard tooltip. | Record assistive technology, browser, OS, zoom, viewport, locale, artifact and outcome. Cover Safari and a real touch device. |
+| Application owner | Compare the integrated UZH defaults with application overrides in dense forms and compact German evaluation views. | Capture synthetic examples with the exact installed package and identify which colors, focus indicators and layout rules remain application-owned. |
+
+The checkpoints below describe earlier decisions and their original delivery state.
+
 **Date:** 2026-08-19 · **Baseline:** `origin/v5` at `80d6f229c`, published `5.0.0-alpha.5`
 **Supersedes:** `project/2026-08-01-v5-release-readiness-stacks-roadmap.md` (stacks A–D and the release sequence are all merged; it stays readable as history)
 **Historical status (2026-10-18; superseded by the follow-up below):** Phase 0 decisions are recorded. Phase 1 source fixes and scoped responsive CSS are integrated with the corrected input/dependency/field stack on `rs/v5-uzh-alignment` and delivered in [draft PR214](https://github.com/uzh-bf/design-system/pull/214). Hosted checks pass at `b8d607280`; the corrected packed candidate passes the historical Klicker pilot. These drafts are unmerged. Phase 2 and full release-candidate qualification still block GA. npm still serves `5.0.0-alpha.5` on `alpha` and `4.1.8` on `latest`; the corrected local tarball is not a published release.
 
-Current follow-up (updated October 24): Phase 2 and the library qualification source are delivered
+Historical follow-up (October 24): Phase 2 and the library qualification source are delivered
 in the unmerged draft stack through [PR218](https://github.com/uzh-bf/design-system/pull/218).
 The subsequent [Klicker pilot PR6652](https://github.com/uzh-bf/klicker-uzh/pull/6652)
 qualifies the historical exact candidate and delivers its local routing repair.
@@ -352,7 +366,7 @@ This needs a canonical-layer decision per component, wrapper styling aligned to 
 - **Theme ownership is settled.** [ADR 0003](../docs/adr/0003-uzh-primary-ramp-override-boundary.md) assigns full approved primary-ramp overrides to consumers; [ADR 0004](../docs/adr/0004-themeprovider-root-sync.md) fixes document-root placement. The generic contract and synthetic fixture already exist. Any actual branded values need approval in the consumer candidate that uses them; no DS-owned branded export is required for base UZH GA.
 - **Existing worktree:** `trees/rs-v5-uzh-alignment`, currently on `rs/v5-composition-proof`, based on qualified quality head `059844953`. Preserve the existing stack and worktree. Future implementation plans resolve their branch/base from live state; this update does not alter topology.
 
-## Immediate next actions
+## October 24 sequence
 
 The [GA roadmap current index](2026-08-10-v5-ga-readiness-roadmap.md#next-implementation-packages)
 owns ordering after completed RHF and GBL qualification. The

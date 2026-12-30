@@ -4,7 +4,7 @@
 
 Install the exact `@uzh-bf/design-system@5.0.0-alpha.7` candidate for application evaluation. This alpha includes RHF capability parity alongside retained Formik, expanded Radix-compatible shadcn surfaces, native Recharts 3 composition, layout/chat/code components and the UZH application-token work. The public component contracts below remain authoritative.
 
-Keep application-owned Recharts within `>=3.8.0 <4` and check every installed peer against this package's manifest; an older pilot's peer graph is not current-candidate acceptance. The native keyboard tooltip can retain a stale horizontal coordinate after shrinking the viewport. Manual assistive-technology/Safari/device and real-application acceptance remain open. This release provides a test candidate, with no GA claim or dependency patch.
+Keep application-owned Recharts within `>=3.8.0 <4` and check every installed peer against this package's manifest; an older pilot's peer graph is not current-candidate acceptance. Use Recharts 3.11.3 for compact resizing. The keyboard tooltip overflow reproduced on 3.8.0 and 3.10.1, and the same interaction stayed within the viewport on 3.11.3. Manual assistive-technology/Safari/device and real-application acceptance remain open. This release provides a test candidate, with no GA claim or dependency patch.
 
 Consumers enforcing a minimum release age may reject a newly published alpha. Any explicit candidate exception belongs to that consumer's separately approved test change; this release changes no consumer policy or repository.
 
@@ -50,7 +50,7 @@ providers can override it.
 
 Every consuming application must install `recharts >=3.8.0 <4`, including apps
 that do not render charts. Recharts is now a required peer instead of a bundled
-regular dependency. The development endpoint is pinned to 3.10.1; packed fixtures
+regular dependency. The development endpoint is pinned to 3.11.3; packed fixtures
 also cover the 3.8.0 minimum. Install `react-is` at the same exact version as your
 application's React and ReactDOM. This follows the design system's tested
 runtime-identity policy; Recharts declares a broader peer range.
@@ -806,7 +806,7 @@ hatch for the largest cases.
 
 ### Also changed in this release
 
-- **Repository development uses pnpm 12.12.1.** The root and isolated consumer fixtures enforce a fourteen-day publication window during resolution and frozen installs. Only exact `react-resizable-panels@4.14.8` has an approved age exception, preserving its native selector behavior. This does not waive advisory or consumer compatibility checks. Public peer ranges and component prop interfaces remain unchanged.
+- **Repository development uses pnpm 12.12.1.** The root and isolated consumer fixtures enforce a fourteen-day publication window during resolution and frozen installs. All packages now follow that window, including Panels and Next.js. Public peer ranges and component prop interfaces remain unchanged.
 - **Empty modal footers no longer render.** A `Modal` with neither
   `onPrimaryAction` nor `onSecondaryAction` previously drew the footer's top
   divider above empty space; it now renders no footer at all.

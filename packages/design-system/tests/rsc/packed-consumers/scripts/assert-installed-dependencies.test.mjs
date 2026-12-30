@@ -60,7 +60,7 @@ function fixture(t) {
       react: '19.2.7',
       'react-dom': '19.2.7',
       'react-is': '19.2.7',
-      recharts: '3.10.1',
+      recharts: '3.11.3',
     },
   }
   fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify(manifest))
@@ -89,7 +89,7 @@ test('accepts shared application-owned Recharts and React runtimes', (t) => {
 
 test('rejects a duplicate Recharts runtime even at the same version', (t) => {
   const x = fixture(t)
-  x.add('recharts', '3.10.1', path.join(x.ds, 'node_modules'))
+  x.add('recharts', '3.11.3', path.join(x.ds, 'node_modules'))
   assert.throws(
     () => assertInstalledDependencies(x.root),
     /share the selected runtime/
@@ -130,7 +130,7 @@ test('rejects a regularly owned Recharts runtime', (t) => {
   const x = fixture(t)
   const p = path.join(x.ds, 'package.json')
   const m = JSON.parse(fs.readFileSync(p))
-  m.dependencies = { recharts: '3.10.1' }
+  m.dependencies = { recharts: '3.11.3' }
   fs.writeFileSync(p, JSON.stringify(m))
   assert.throws(
     () => assertInstalledDependencies(x.root),
@@ -229,25 +229,16 @@ test('accepts mature deduplicated registry packages', async (t) => {
   assert.equal(fetches, 1)
   assert.equal(summary.registryRecords, 2)
   assert.equal(summary.uniqueRegistryPackages, 1)
-  assert.equal(summary.youngExemptions, 0)
-})
-
-test('accepts only the exact young react-resizable-panels release', async (t) => {
-  const lockPath = releaseAgeLock(t, {
-    'node_modules/react-resizable-panels': registryRecord(
-      'react-resizable-panels',
-      '4.14.8'
-    ),
-  })
-  const summary = await assertRegistryReleaseAge(lockPath, {
-    now: () => TEST_NOW,
-    fetchMetadata: async (name) =>
-      registryMetadata(name, { '4.14.8': YOUNG_TIME }),
-  })
-  assert.equal(summary.youngExemptions, 1)
 })
 
 for (const [label, recordPath, name, version, extra] of [
+  [
+    'formerly exempt Panels version',
+    'node_modules/react-resizable-panels',
+    'react-resizable-panels',
+    '4.14.8',
+    {},
+  ],
   [
     'other panels version',
     'node_modules/react-resizable-panels',
@@ -277,7 +268,7 @@ for (const [label, recordPath, name, version, extra] of [
     { cpu: ['arm64'], os: ['darwin'], optional: true },
   ],
 ]) {
-  test(`rejects young ${label} outside the exact exemption`, async (t) => {
+  test(`rejects young ${label}`, async (t) => {
     const lockPath = releaseAgeLock(t, {
       [recordPath]: registryRecord(name, version, extra),
     })
@@ -320,7 +311,7 @@ for (const [label, metadata, error] of [
     /future/,
   ],
 ]) {
-  test(`rejects ${label} even for the exact exemption`, async (t) => {
+  test(`rejects ${label} for Panels`, async (t) => {
     const lockPath = releaseAgeLock(t, {
       'node_modules/react-resizable-panels': registryRecord(
         'react-resizable-panels',
@@ -361,6 +352,44 @@ test('skips only root, links, and local file archives', async (t) => {
   assert.equal(summary.registryRecords, 1)
   assert.equal(summary.localRecords, 2)
   assert.equal(summary.rootRecords, 1)
+})
+
+test('checks bundled registry children against their own publication date', async (t) => {
+  const lockPath = releaseAgeLock(t, {
+    'node_modules/parent': {
+      ...registryRecord('parent', '1.0.0'),
+      bundleDependencies: ['@scope/child'],
+    },
+    'node_modules/parent/node_modules/@scope/child': {
+      version: '2.0.0',
+      inBundle: true,
+    },
+  })
+  const check = (published) =>
+    assertRegistryReleaseAge(lockPath, {
+      now: () => TEST_NOW,
+      fetchMetadata: async (name) =>
+        registryMetadata(name, {
+          '1.0.0': MATURE_TIME,
+          '2.0.0': published,
+        }),
+    })
+  assert.equal((await check(MATURE_TIME)).uniqueRegistryPackages, 2)
+  await assert.rejects(check(YOUNG_TIME), /below minimum release age/)
+})
+
+test('rejects undeclared bundled dependencies without a download URL', async (t) => {
+  const lockPath = releaseAgeLock(t, {
+    'node_modules/parent': registryRecord('parent', '1.0.0'),
+    'node_modules/parent/node_modules/child': {
+      version: '2.0.0',
+      inBundle: true,
+    },
+  })
+  await assert.rejects(
+    assertRegistryReleaseAge(lockPath),
+    /unsupported bundled dependency/
+  )
 })
 
 test('rejects a non-registry package source', async (t) => {
