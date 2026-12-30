@@ -20,6 +20,23 @@ Diagnose failures from the producing job. Retry only evidenced infrastructure fa
 
 - Baseline on December 21: 47 distinct advisory URLs in nine locks. The previous Recharts 3.10.1 keyboard reproduction settled at 561 px document width in a 390 px viewport. The earlier alpha release is complete.
 
+### December 30 update
+
+The December 30 request to reassess progress, update the roadmap and proceed continues [draft #246](https://github.com/uzh-bf/design-system/pull/246) on `rs/v5-tooling-and-chart-fixes`. This is an executable batch through verified draft delivery. The last reviewed head `5e6387e44` passed [CI](https://github.com/uzh-bf/design-system/actions/runs/50771052020) and [Build](https://github.com/uzh-bf/design-system/actions/runs/50771052003). Its 1,440 registry pairs now match five distinct npm advisories, including es-toolkit 1.52.0 in all nine locks. Both tested Recharts versions allow 1.54.0. Applications own their chart runtime and lockfile under ADR0007.
+
+Keep the same v5 target and full review process. The first useful proof is a clean fixture audit after changing only es-toolkit. Follow with the compatible root-only Ladle parser update. Main owns each step. Stop at a reviewed and verified draft or record any blocker. No new public contract, age exception, consumer edit, merge, release or deployment. Assess the two tool majors in isolation and reserve adoption for a separate decision.
+
+#### Verification and sequence
+
+- **Chart dependency.** Regenerate the root lock and eight fixture locks with pnpm 12.12.1 under the existing 20,160-minute policy. Stage exact RHF and Recharts endpoints using the repository scripts. Prefer targeted lock updates. Use scoped workspace pins only if needed. Require only the es-toolkit change in this step and verify all nine input and output hashes.
+- **Story parser.** Resolve hast-util-raw 9.2.2 inside rehype-raw's existing range. Its native dependency accepts parse5 8.1.1. Reject unrelated changes and out-of-range overrides. Verify registry dates, integrity and npm advisory matches across every lock. Rebuild Ladle and check the rendered stories, accessibility inventory and visual comparison in CI.
+- **Integration.** Reuse the existing tests for frozen installs, policy enforcement, dependency identity, package boundaries and keyboard geometry. No new test code is needed for these lock changes. Run the existing root checks, all three packed and Next jobs, compare installed package files and retain the original supported minimums. Stage and build serially. Revert only incompatible scratch candidates and record residuals.
+- **Roadmap and delivery.** Reconcile the [GA roadmap](2026-08-10-v5-ga-readiness-roadmap.md), [UZH roadmap](2026-08-19-v5-uzh-alignment-roadmap.md) and [Radix matrix](2026-10-23-v5-radix-capability-matrix.md) with dated release, draft, upstream and consumer evidence. Keep the December 21 audit as historical. Verify changes with independent review and exact-head CI, then recheck feedback before reporting.
+
+#### Tool migration evaluation
+
+Isolate each major in a disposable copy and compare both together. For Syncpack 15.5.0, check config loading, package scope, mismatches and positive and negative controls. For vite-plugin-dts 5.1.2, preserve both declaration output paths, all three entry points and the existing extractor version. Compare the emitted files, packed manifest, peers, and the combined dependency graph. Do not carry an experiment into the frozen locks.
+
 ## Slice acceptance and ownership
 
 Main executes these dependent slices from e8208e375 in a Node 24.22.1 Bookworm Docker container with read-only source and a separate writable staging copy. Use pnpm 12.12.1 and the repository Playwright browser. The existing release archive and October reproduction are references only.
