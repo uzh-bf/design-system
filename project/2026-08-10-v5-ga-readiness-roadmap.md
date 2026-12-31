@@ -1,6 +1,6 @@
 # Roadmap — Design System v5 GA readiness
 
-## Release status — December 30, 2026
+## Release status — December 31, 2026
 
 **v5 is in alpha.** The five development stacks landed. [Release metadata #243](https://github.com/uzh-bf/design-system/pull/243) merged into [v5 at e8208e375](https://github.com/uzh-bf/design-system/commit/e8208e375c02c70fe9b515e30ef595c5cf1631f2) on December 21. [npm](https://registry.npmjs.org/@uzh-bf%2fdesign-system) still serves `5.0.0-alpha.7` on `alpha` and `4.1.9` on `latest`. The [release record](2026-10-28-v5-alpha-release-plan.md#progress) covers publication and the deferred license packaging discrepancy.
 
@@ -12,9 +12,9 @@
 
 The order below supersedes earlier package queues. Each owner records the tested commit, installed versions, evidence and any unresolved risk. Keep the last verified candidate when a check fails. A draft, a merge and a published package are separate decisions.
 
-1. **Finish the tooling migration.** Review [draft #248](https://github.com/uzh-bf/design-system/pull/248) on the landed v5 base. Syncpack 15 and vite-plugin-dts 5 remove the remaining minimatch 9 paths. Confirm the regenerated locks and public declaration checks before a separate merge decision.
+1. **Verify the release inputs.** [The tooling migration](https://github.com/uzh-bf/design-system/pull/248) landed at [67cae69b3](https://github.com/uzh-bf/design-system/commit/67cae69b32e470cf4768a6dcde74d492fc706ba8) and passed [merged CI](https://github.com/uzh-bf/design-system/actions/runs/52857921415). The [December 31 remediation](2026-12-31-v5-tooling-advisories-plan.md#progress) updates js-yaml and minimatch after three additional advisories appeared. The audit found five root tooling matches before the fixes and two after them, with none in the eight consumer fixture locks.
 2. **Resolve the remaining advisories.** Recheck [minimatch 11.0.25](https://github.com/advisories/GHSA-p9q2-3w37-w9wr) after January 8, 2027 at 21:30 UTC and track a compatible [Koa fix](https://github.com/advisories/GHSA-hmmp-q352-cg4j) for Ladle. Re-audit the nine locks before release. Keep the 14-day rule without exceptions.
-3. **Qualify the integrated candidate.** Alpha.8 is a local rehearsal. After the tooling merge, regenerate the changelog from the published alpha.7 boundary with the release script. Verify its commit links, compare the archive and declarations and run the three packed consumer configurations. Use the same artifact for the applications below and for the [UZH and manual checks](2026-08-19-v5-uzh-alignment-roadmap.md#december-30-2026--acceptance).
+3. **Publish and qualify alpha.8.** Regenerate the notes from the published alpha.7 boundary after the fixes land. Require passing merged and release checks, compare both registry archives and confirm that the alpha channel changes while stable stays at 4.1.9. Application owners then test the exact published version in the applications below and complete the [UZH and manual checks](2026-08-19-v5-uzh-alignment-roadmap.md#december-30-2026--acceptance).
 4. **Reconcile promotion.** [Promotion draft #179](https://github.com/uzh-bf/design-system/pull/179) conflicts with `main`. A local conflict preview against `ac0ac7616` identified seven paths spanning the CI workflow, ignore rules, changelog, design-system manifest, DateTimePicker and both pnpm files. Recompute before integration. Preserve the stable viewport fix, generated release notes and v5 publication controls. Require merged-result evidence and a separate promotion decision.
 
 ### Application acceptance
