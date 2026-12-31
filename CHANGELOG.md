@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.0.0-alpha.8](https://github.com/uzh-bf/design-system/compare/v5.0.0-alpha.7...v5.0.0-alpha.8) (2026-12-31)
+
+
+### Bug Fixes
+
+* **datetime-picker:** keep time controls reachable in short viewports ([#247](https://github.com/uzh-bf/design-system/issues/247)) ([cdeb634](https://github.com/uzh-bf/design-system/commit/cdeb634dc617eab5ffabec81971e3395611a86d4))
+* **deps:** align Radix, remediate v5 tooling and verify Recharts resizing ([#246](https://github.com/uzh-bf/design-system/issues/246)) ([e671168](https://github.com/uzh-bf/design-system/commit/e671168786718ed35a20cc6e23c7edb270219a90))
+* **deps:** patch js-yaml and minimatch in v5 lint tooling ([#249](https://github.com/uzh-bf/design-system/issues/249)) ([92ae0bc](https://github.com/uzh-bf/design-system/commit/92ae0bcd10ee47d04f0d794ffc48988eef61c7ce))
+
+
+### Other
+
+* **release:** reconcile design system 5.0.0-alpha.7 ([#243](https://github.com/uzh-bf/design-system/issues/243)) ([e8208e3](https://github.com/uzh-bf/design-system/commit/e8208e375c02c70fe9b515e30ef595c5cf1631f2))
+
+
+### Build and CI
+
+* **deps:** migrate Syncpack and bundled declaration generation ([#248](https://github.com/uzh-bf/design-system/issues/248)) ([67cae69](https://github.com/uzh-bf/design-system/commit/67cae69b32e470cf4768a6dcde74d492fc706ba8))
+
 ## [5.0.0-alpha.7](https://github.com/uzh-bf/design-system/compare/v5.0.0-alpha.5...v5.0.0-alpha.7) (2026-10-28)
 
 
