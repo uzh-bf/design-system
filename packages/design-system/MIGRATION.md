@@ -1,8 +1,8 @@
 # Migration: v4 → v5 (dual theme)
 
-## Alpha.7 testing checkpoint
+## Alpha.8 testing checkpoint
 
-Install the exact `@uzh-bf/design-system@5.0.0-alpha.7` candidate for application evaluation. This alpha includes RHF capability parity alongside retained Formik, expanded Radix-compatible shadcn surfaces, native Recharts 3 composition, layout/chat/code components and the UZH application-token work. The public component contracts below remain authoritative.
+Install `@uzh-bf/design-system@5.0.0-alpha.8` for application evaluation. Test all three time inputs with the keyboard in a short viewport. This alpha includes RHF capability parity alongside retained Formik, expanded Radix-compatible shadcn surfaces, native Recharts 3 composition, layout/chat/code components and the UZH application-token work. The public component contracts below remain authoritative.
 
 Keep application-owned Recharts within `>=3.8.0 <4` and check every installed peer against this package's manifest; an older pilot's peer graph is not current-candidate acceptance. Use Recharts 3.11.3 for compact resizing. The keyboard tooltip overflow reproduced on 3.8.0 and 3.10.1, and the same interaction stayed within the viewport on 3.11.3. Manual assistive-technology/Safari/device and real-application acceptance remain open. This release provides a test candidate, with no GA claim or dependency patch.
 
